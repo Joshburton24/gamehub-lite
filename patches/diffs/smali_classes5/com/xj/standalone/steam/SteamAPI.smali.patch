@@ -1,0 +1,5 @@
+--- a/smali_classes5/com/xj/standalone/steam/SteamAPI.smali
++++ b/smali_classes5/com/xj/standalone/steam/SteamAPI.smali
+@@ -3329,0 +3330,2 @@
++
++    invoke-static {p2}, Lcom/xj/standalone/steam/wrapper/apis/BhSteamFamilyLibrary;->recordAccountValues(Ljava/util/Map;)V

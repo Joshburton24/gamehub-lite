@@ -18,6 +18,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PATCHES_DIR="$SCRIPT_DIR/patches"
 WORK_DIR="$SCRIPT_DIR/work"
 OUTPUT_DIR="$SCRIPT_DIR/output"
+APKTOOL_FRAMEWORK_DIR="${APKTOOL_FRAMEWORK_DIR:-$WORK_DIR/framework}"
 
 # The patch set is generated against apktool 2.12.1 output. Apktool 3.x
 # rewrites resource XML formatting enough that many existing hunks miss.
@@ -271,9 +272,16 @@ decompile_apk() {
     print_step "Decompiling APK (this may take a few minutes)..."
 
     rm -rf "$WORK_DIR"
-    mkdir -p "$WORK_DIR"
+    mkdir -p "$WORK_DIR" "$APKTOOL_FRAMEWORK_DIR"
 
-    run_apktool d -f "$SOURCE_APK" -o "$WORK_DIR/decompiled" 2>&1 | tail -5
+    local decompile_log="$WORK_DIR/apktool-decompile.log"
+    if ! run_apktool d -f -p "$APKTOOL_FRAMEWORK_DIR" "$SOURCE_APK" \
+        -o "$WORK_DIR/decompiled" >"$decompile_log" 2>&1; then
+        tail -40 "$decompile_log"
+        print_error "APK decompile failed"
+        return 1
+    fi
+    tail -5 "$decompile_log"
 
     print_success "APK decompiled to $WORK_DIR/decompiled"
 }
@@ -321,7 +329,8 @@ apply_patches() {
     done <"$PATCHES_DIR/files_to_patch.txt"
 
     if [ $failed -gt 0 ]; then
-        print_warning "Applied $count patches, $failed failed"
+        print_error "Applied $count patches, $failed failed"
+        return 1
     else
         print_success "Applied $count patches successfully"
     fi
@@ -377,7 +386,8 @@ rebuild_apk() {
 
     mkdir -p "$OUTPUT_DIR"
 
-    if ! run_apktool b "$WORK_DIR/decompiled" -o "$WORK_DIR/unsigned.apk"; then
+    mkdir -p "$APKTOOL_FRAMEWORK_DIR"
+    if ! run_apktool b -p "$APKTOOL_FRAMEWORK_DIR" "$WORK_DIR/decompiled" -o "$WORK_DIR/unsigned.apk"; then
         print_error "apktool build failed"
         return 1
     fi

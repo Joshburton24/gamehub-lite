@@ -1,0 +1,7 @@
+--- a/smali_classes5/com/xj/landscape/launcher/ui/steam/SteamUserInfoViewHolder.smali
++++ b/smali_classes5/com/xj/landscape/launcher/ui/steam/SteamUserInfoViewHolder.smali
+@@ -206,0 +207,4 @@
++
++    move-result-object v1
++
++    invoke-static {v0, v1}, Lcom/xj/standalone/steam/wrapper/apis/BhSteamFamilyLibrary;->bindAccountValue(Landroid/widget/TextView;Ljava/lang/Object;)Ljava/lang/String;

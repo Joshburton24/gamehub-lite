@@ -1,0 +1,23 @@
+--- a/smali_classes4/com/xj/common/utils/SteamUrlHelper.smali
++++ b/smali_classes4/com/xj/common/utils/SteamUrlHelper.smali
+@@ -45 +45 @@
+-    .locals 1
++    .locals 0
+@@ -47 +47 @@
+-    new-instance p2, Ljava/lang/StringBuilder;
++    invoke-static {p1, p2}, Lcom/xj/standalone/steam/wrapper/apis/BhSteamFamilyLibrary;->artworkUrl(ILjava/lang/String;)Ljava/lang/String;
+@@ -49,14 +48,0 @@
+-    invoke-direct {p2}, Ljava/lang/StringBuilder;-><init>()V
+-
+-    const-string v0, "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/"
+-
+-    invoke-virtual {p2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+-
+-    const-string p1, "/header.jpg"
+-
+-    invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-

@@ -1,0 +1,12 @@
+--- a/smali_classes5/com/xj/standalone/steam/wrapper/apis/XjSteamPlayerApi$getOwnedGames$2.smali
++++ b/smali_classes5/com/xj/standalone/steam/wrapper/apis/XjSteamPlayerApi$getOwnedGames$2.smali
+@@ -355,0 +356,6 @@
++
++    move-result-object p1
++
++    iget-object v1, p0, Lcom/xj/standalone/steam/wrapper/apis/XjSteamPlayerApi$getOwnedGames$2;->$player:Lin/dragonbra/javasteam/rpc/service/Player;
++
++    iget-object v3, p0, Lcom/xj/standalone/steam/wrapper/apis/XjSteamPlayerApi$getOwnedGames$2;->$steamId:Ljava/lang/Long;
+@@ -356,0 +363,2 @@
++    invoke-static {p1, v1, v3}, Lcom/xj/standalone/steam/wrapper/apis/BhSteamFamilyLibrary;->merge(Ljava/util/List;Ljava/lang/Object;Ljava/lang/Long;)Ljava/util/List;
++
