@@ -199,6 +199,7 @@ smali_classes5/com/xj/landscape/launcher/ui/setting/holder/SettingLeftMenuHolder
 smali_classes5/com/xj/landscape/launcher/ui/setting/tab/AboutSettingFragment.smali
 smali_classes5/com/xj/landscape/launcher/ui/setting/tab/HelpSettingFragment$initObserver$2.smali
 smali_classes5/com/xj/landscape/launcher/ui/steam/SteamUserInfoViewHolder.smali
+smali_classes5/com/xj/landscape/launcher/ui/steam/SteamHomeView.smali
 smali_classes5/com/xj/landscape/launcher/utils/HttpsUtils.smali
 smali_classes5/com/xj/landscape/launcher/utils/OneKeyAliHelper.smali
 smali_classes5/com/xj/landscape/launcher/utils/share/ShareLoginUtils$mBaseUiListener$1.smali
