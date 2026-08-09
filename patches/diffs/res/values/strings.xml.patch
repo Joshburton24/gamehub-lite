@@ -73,12 +73,19 @@
      <string name="pc_setting_item_62">Launch in Windowed Mode</string>
      <string name="pc_setting_item_62_desc">Run programs in windowed mode, some programs require this option to work properly</string>
      <string name="pc_setting_page_title">Game Settings</string>
+@@ -2798,5 +2798,5 @@
+     <string name="steam_toast_login_request_expired">The current login request has expired</string>
+     <string name="steam_use_verification_by_phone">Use Steam mobile app to confirm login</string>
+-    <string name="steam_user_games_description">（For Family Sharing games, search directly by the game name）</string>
++    <string name="steam_user_games_description">Owned + Steam Family games</string>
+     <string name="steam_user_games_title">Steam Library</string>
+     <string name="steam_user_name_title">Account: %s</string>
 @@ -3153,7 +3153,7 @@
      <string name="wheel_description">Press the mouse scroll button to switch between [Camera mode] and [Cursor mode]. Drag and place this icon to the dropdown list on the screen. In [Cursor mode],you can scroll down the list by scroll the scroll wheel of mouse.</string>
      <string name="wheel_orientation">Wheel Orientation</string>
      <string name="wheel_sensitivity">Wheel Sensitivity</string>
 -    <string name="winemu_account_value">Account Value (￥)</string>
-+    <string name="winemu_account_value">Account Value ($)</string>
++    <string name="winemu_account_value">Value ($)  Personal | Shared</string>
      <string name="winemu_add">Add</string>
      <string name="winemu_add_config">Add Configurations</string>
      <string name="winemu_add_to_game_lib">Add To Game Library</string>
