@@ -12,13 +12,11 @@ import android.util.TypedValue;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewParent;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -77,7 +75,6 @@ public final class BhSteamFamilyLibrary {
             "https://shared.cloudflare.steamstatic.com/store_item_assets/";
     private static final String FILTER_PREFS = "gamehub_lite_library_filters";
     private static final String PREF_OWNERSHIP = "ownership";
-    private static final String PREF_COMPATIBILITY = "compatibility";
     private static final String PREF_CONTROLLER = "controller";
     private static final String PREF_AVAILABILITY = "availability";
     private static final String PREF_QUERY = "query";
@@ -587,31 +584,30 @@ public final class BhSteamFamilyLibrary {
         if (context == null) return games;
         SharedPreferences prefs = context.getSharedPreferences(FILTER_PREFS, Context.MODE_PRIVATE);
         int ownership = prefs.getInt(PREF_OWNERSHIP, 0);
-        int compatibility = prefs.getInt(PREF_COMPATIBILITY, 0);
         int controller = prefs.getInt(PREF_CONTROLLER, 0);
         int availability = prefs.getInt(PREF_AVAILABILITY, 0);
         String query = normalizedText(prefs.getString(PREF_QUERY, ""));
-        if (ownership == 0 && compatibility == 0 && controller == 0
+        if (ownership == 0 && controller == 0
                 && availability == 0 && query.isEmpty()) {
             return games;
         }
 
         List filtered = new ArrayList();
         for (Object game : games) {
-            if (matchesFilters(game, ownership, compatibility, controller,
+            if (matchesFilters(game, ownership, controller,
                     availability, query)) {
                 filtered.add(game);
             }
         }
         Log.i(TAG, "Library filters: visible=" + filtered.size() + "/" + games.size()
-                + ", ownership=" + ownership + ", compatibility=" + compatibility
-                + ", controller=" + controller + ", availability=" + availability
+                + ", ownership=" + ownership + ", controller=" + controller
+                + ", availability=" + availability
                 + ", query=" + query);
         return filtered;
     }
 
-    private static boolean matchesFilters(Object game, int ownership, int compatibility,
-            int controller, int availability, String query) {
+    private static boolean matchesFilters(Object game, int ownership, int controller,
+            int availability, String query) {
         Object item = safeCall(game, "getItem");
         int appId = integer(safeCall(item, "getSteamAppIdInt"));
         if (appId <= 0) appId = integer(safeCall(item, "getId"));
@@ -621,9 +617,6 @@ public final class BhSteamFamilyLibrary {
                 && !personalFilterNames.contains(normalizedText(
                         string(safeCall(item, "getName"))))) return false;
         if (ownership == 2 && !sharedAppIds.contains(appId)) return false;
-
-        int compatibilityState = compatibilityState(game);
-        if (compatibility != 0 && compatibilityState != compatibility) return false;
 
         int support = controllerSupport.containsKey(appId)
                 ? controllerSupport.get(appId) : 0;
@@ -637,18 +630,6 @@ public final class BhSteamFamilyLibrary {
         return true;
     }
 
-    private static int compatibilityState(Object game) {
-        Object rating = safeCall(game, "getCompatibility");
-        if (rating == null || Boolean.TRUE.equals(safeCall(rating, "isUnknownLevel"))
-                || integer(safeCall(rating, "getLevel")) == 0) return 3;
-        String description = normalizedText(string(safeCall(rating, "getTitle"))
-                + " " + string(safeCall(rating, "getDesc")));
-        if (description.contains("not playable") || description.contains("unplayable")
-                || description.contains("unsupported") || description.contains("broken")
-                || description.contains("does not run")) return 2;
-        return 1;
-    }
-
     /** Handles the RP6 library shortcuts before GameHub's original key routing. */
     public static boolean handleMainKey(Activity activity, KeyEvent event) {
         if (activity == null || event == null) return false;
@@ -657,7 +638,6 @@ public final class BhSteamFamilyLibrary {
         if (currentSection < 0) return false;
         lastMainActivity = new WeakReference<>(activity);
         lastUiContext = new WeakReference<Context>(activity);
-        if (currentSection == 0) scheduleLiteNewsCleanup(activity);
         int keyCode = event.getKeyCode();
         int action = event.getAction();
 
@@ -673,9 +653,6 @@ public final class BhSteamFamilyLibrary {
             int section = (currentSection
                     + (keyCode == KeyEvent.KEYCODE_BUTTON_L1 ? 3 : 1)) % 4;
             openMainSection(activity, section);
-            String[] labels = {"Dashboard", "Game", "Download", "Settings"};
-            Toast.makeText(activity, "Section: " + labels[section],
-                    Toast.LENGTH_SHORT).show();
             return true;
         }
 
@@ -690,40 +667,6 @@ public final class BhSteamFamilyLibrary {
                 ? View.FOCUS_UP : View.FOCUS_DOWN;
         dispatchDpad(activity, direction, 4);
         return true;
-    }
-
-    private static void hideLiteNews(View root) {
-        if (root == null) return;
-        if (root instanceof TextView) {
-            String text = normalizedText(String.valueOf(((TextView) root).getText()));
-            if (text.contains("gaming emulation news")) {
-                ViewParent parent = root.getParent();
-                if (parent instanceof View) ((View) parent).setVisibility(View.GONE);
-                root.setVisibility(View.GONE);
-                return;
-            }
-        }
-        if (root instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) root;
-            for (int index = group.getChildCount() - 1; index >= 0; index--) {
-                hideLiteNews(group.getChildAt(index));
-            }
-        }
-    }
-
-    private static void scheduleLiteNewsCleanup(final Activity activity) {
-        final View decor = activity.getWindow().getDecorView();
-        hideLiteNews(decor);
-        decor.postDelayed(new Runnable() {
-            @Override public void run() {
-                hideLiteNews(decor);
-            }
-        }, 500L);
-        decor.postDelayed(new Runnable() {
-            @Override public void run() {
-                hideLiteNews(decor);
-            }
-        }, 1500L);
     }
 
     private static int mainSection(String activityName) {
@@ -786,10 +729,6 @@ public final class BhSteamFamilyLibrary {
         final Spinner ownership = addFilter(content, activity, "Ownership",
                 new String[] {"All games", "Steam Personal", "Family Shared"},
                 prefs.getInt(PREF_OWNERSHIP, 0));
-        final Spinner compatibility = addFilter(content, activity, "Emulator status",
-                new String[] {"All statuses", "Playable / compatible",
-                        "Not playable", "Unknown"},
-                prefs.getInt(PREF_COMPATIBILITY, 0));
         final Spinner controller = addFilter(content, activity, "Controller support",
                 new String[] {"All games", "Full controller support",
                         "Any controller support", "Unknown / keyboard"},
@@ -819,7 +758,6 @@ public final class BhSteamFamilyLibrary {
                             @Override public void onClick(View view) {
                                 query.setText("");
                                 ownership.setSelection(0);
-                                compatibility.setSelection(0);
                                 controller.setSelection(0);
                                 availability.setSelection(0);
                             }
@@ -830,8 +768,6 @@ public final class BhSteamFamilyLibrary {
                                 prefs.edit()
                                         .putString(PREF_QUERY, query.getText().toString().trim())
                                         .putInt(PREF_OWNERSHIP, ownership.getSelectedItemPosition())
-                                        .putInt(PREF_COMPATIBILITY,
-                                                compatibility.getSelectedItemPosition())
                                         .putInt(PREF_CONTROLLER, controller.getSelectedItemPosition())
                                         .putInt(PREF_AVAILABILITY,
                                                 availability.getSelectedItemPosition())

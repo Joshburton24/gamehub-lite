@@ -192,7 +192,6 @@ smali_classes5/com/xj/landscape/launcher/ui/guide/GuideRequestNotificationPermis
 smali_classes5/com/xj/landscape/launcher/ui/main/LandscapeLauncherMainActivity.smali
 smali_classes5/com/xj/landscape/launcher/ui/main/me/MyGamesItemData$Companion.smali
 smali_classes5/com/xj/landscape/launcher/ui/main/me/MyGamesView.smali
-smali_classes5/com/xj/landscape/launcher/ui/main/me/childlist/GameChildListView$loadData$1.smali
 smali_classes5/com/xj/landscape/launcher/ui/main/viewholders/PcEmulatorInfoViewHolder.smali
 smali_classes5/com/xj/landscape/launcher/ui/menu/HomeLeftMenuDialog.smali
 smali_classes5/com/xj/landscape/launcher/ui/setting/SettingMainActivity.smali
