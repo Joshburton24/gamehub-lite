@@ -26,10 +26,11 @@ library containing both owned and Family-shared games.
 - The Steam Personal statistics page shows separate **Personal** and
   **Shared** game quantities as well as the split account values.
 - Press **Y** for one-button title search and lightweight library filters:
-  ownership, emulator status, controller support, and availability.
+  ownership, controller support, and availability.
 - **L1/R1** moves between Dashboard, Game, Download, and Settings.
   **L2/R2** moves up or down by several rows in the library.
-- Notification and news settings are removed from the Lite interface.
+- Notification settings are removed from the Lite interface; gaming and
+  emulation news remains available on the Dashboard.
 - Account value is split into **Personal** and **Shared** totals using the same
   current Steam Store prices as GameHub. Large libraries are queried directly
   from Steam in bounded batches, and thousands separators keep large totals
