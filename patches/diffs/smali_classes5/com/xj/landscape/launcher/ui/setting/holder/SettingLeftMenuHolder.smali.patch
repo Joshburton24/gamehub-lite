@@ -1,0 +1,27 @@
+--- a/smali_classes5/com/xj/landscape/launcher/ui/setting/holder/SettingLeftMenuHolder.smali
++++ b/smali_classes5/com/xj/landscape/launcher/ui/setting/holder/SettingLeftMenuHolder.smali
+@@ -359 +359,15 @@
+-    invoke-virtual {p1}, Lcom/xj/common/view/focus/focus/view/FocusableConstraintLayout;->r()V
++    invoke-virtual {p1}, Landroid/view/View;->getContext()Landroid/content/Context;
++
++    move-result-object p1
++
++    instance-of v0, p1, Lcom/xj/landscape/launcher/ui/setting/SettingMainActivity;
++
++    if-eqz v0, :focus_done
++
++    check-cast p1, Lcom/xj/landscape/launcher/ui/setting/SettingMainActivity;
++
++    invoke-virtual {p1}, Lcom/xj/landscape/launcher/ui/setting/SettingMainActivity;->E1()Lcom/xj/common/view/focus/focus/FocusableView;
++
++    move-result-object p1
++
++    if-eqz p1, :focus_done
+@@ -360,0 +375,4 @@
++    invoke-interface {p1}, Lcom/xj/common/view/focus/focus/FocusableView;->r()V
++
++    :focus_done
++
+@@ -406,0 +425,2 @@
++    invoke-static {v0}, Lcom/xj/common/view/focus/focus/view/FocusViewsExtKt;->b(Landroid/view/View;)V
++

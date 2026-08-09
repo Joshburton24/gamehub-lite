@@ -66,7 +66,10 @@ public final class BhSteamFamilyLibrary {
     private static volatile double sharedValue;
     private static volatile boolean accountValuesReady;
     private static volatile boolean batchedPriceLookupRunning;
+    private static volatile boolean artworkPreloadRunning;
     private static final Map<Integer, String> artworkUrls = new ConcurrentHashMap<>();
+    private static final Map<Integer, String> familyCapsulePaths =
+            new ConcurrentHashMap<>();
     private static final List<WeakReference<TextView>> accountValueViews =
             new ArrayList<>();
 
@@ -82,6 +85,8 @@ public final class BhSteamFamilyLibrary {
         personalAppIds = ownedIds;
         sharedAppIds = Collections.emptySet();
         accountValuesReady = false;
+        artworkUrls.clear();
+        familyCapsulePaths.clear();
 
         try {
             Object unifiedMessages = call(player, "getUnifiedMessages");
@@ -135,6 +140,7 @@ public final class BhSteamFamilyLibrary {
                     + ", total=" + visibleGames.size());
             List sortedGames = sortedCopy(new ArrayList(visibleGames.values()));
             preloadVisibleArtwork(sortedGames);
+            startRemainingArtworkPreload(sortedGames);
             return sortedGames;
         } catch (Throwable error) {
             Log.w(TAG, "Family-library merge failed safely: "
@@ -226,7 +232,7 @@ public final class BhSteamFamilyLibrary {
         double shared = 0.0;
         int personalPrices = 0;
         int sharedPrices = 0;
-        final int batchSize = 50;
+        final int batchSize = 200;
 
         try {
             for (int start = 0; start < allIds.size(); start += batchSize) {
@@ -293,6 +299,50 @@ public final class BhSteamFamilyLibrary {
             Log.w(TAG, "Visible artwork preload failed safely: "
                     + error.getClass().getSimpleName());
         }
+    }
+
+    private static synchronized void startRemainingArtworkPreload(List<?> sortedGames) {
+        if (artworkPreloadRunning || sortedGames.size() <= 50) return;
+
+        final List<Integer> remaining = new ArrayList<>();
+        for (int index = 50; index < sortedGames.size(); index++) {
+            Integer appId = integerValue(safeCall(sortedGames.get(index), "getAppid"));
+            if (appId != null && appId > 0) remaining.add(appId);
+        }
+        if (remaining.isEmpty()) return;
+
+        artworkPreloadRunning = true;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                int cached = 0;
+                final int batchSize = 200;
+                try {
+                    for (int start = 0; start < remaining.size(); start += batchSize) {
+                        List<Integer> batch = remaining.subList(start,
+                                Math.min(start + batchSize, remaining.size()));
+                        try {
+                            JSONArray items = readSteamStoreItems(batch);
+                            for (int index = 0; index < items.length(); index++) {
+                                JSONObject item = items.optJSONObject(index);
+                                if (item == null) continue;
+                                Integer appId = integerValue(item.opt("appid"));
+                                if (appId == null) continue;
+                                cacheArtwork(appId, item.optJSONObject("assets"));
+                                if (artworkUrls.containsKey(appId)) cached++;
+                            }
+                        } catch (Throwable error) {
+                            Log.w(TAG, "Artwork batch failed safely: "
+                                    + error.getClass().getSimpleName());
+                        }
+                    }
+                    Log.i(TAG, "Background artwork ready: cached=" + cached
+                            + ", requested=" + remaining.size());
+                } finally {
+                    artworkPreloadRunning = false;
+                }
+            }
+        }, "GHL-SteamArtworkBatches").start();
     }
 
     private static void cacheArtwork(int appId, JSONObject assets) {
@@ -387,8 +437,9 @@ public final class BhSteamFamilyLibrary {
     public static String artworkUrl(int appId, String capsuleFilename) {
         String resolved = artworkUrls.get(appId);
         if (resolved != null && !resolved.isEmpty()) return resolved;
-        if (capsuleFilename != null && !capsuleFilename.isEmpty()) {
-            return STORE_ASSET_BASE + "steam/apps/" + appId + "/" + capsuleFilename;
+        String familyCapsule = familyCapsulePaths.get(appId);
+        if (familyCapsule != null && !familyCapsule.isEmpty()) {
+            return STORE_ASSET_BASE + "steam/apps/" + appId + "/" + familyCapsule;
         }
         return STORE_ASSET_BASE + "steam/apps/" + appId + "/header.jpg";
     }
@@ -563,6 +614,7 @@ public final class BhSteamFamilyLibrary {
         String name = string(call(sharedApp, "getName"));
         String iconHash = string(call(sharedApp, "getImgIconHash"));
         String capsule = string(call(sharedApp, "getCapsuleFilename"));
+        if (!capsule.isEmpty()) familyCapsulePaths.put(appId, capsule);
         String sortAs = string(call(sharedApp, "getSortAs"));
         if (sortAs.isEmpty()) sortAs = name;
 

@@ -18,7 +18,11 @@ library containing both owned and Family-shared games.
 - Same-title owned aliases are replaced in the visible list by Steam Family's
   canonical App ID, avoiding duplicate and invalid 0 MB download cards.
 - Steam's current hashed artwork metadata is used, with the Family capsule as
-  a fallback, so newer games do not remain gray when `header.jpg` is missing.
+  a fallback. The first page is resolved immediately and the rest of the
+  library is preloaded in background batches, so newer games do not remain gray
+  when the legacy `header.jpg` path is missing.
+- Pressing A on a Settings category now enters its option pane; D-pad Right
+  remains available as before.
 - Account value is split into **Personal** and **Shared** totals using the same
   current Steam Store prices as GameHub. Large libraries are queried directly
   from Steam in bounded batches, and thousands separators keep large totals

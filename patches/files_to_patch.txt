@@ -195,6 +195,7 @@ smali_classes5/com/xj/landscape/launcher/ui/main/me/childlist/GameChildListView$
 smali_classes5/com/xj/landscape/launcher/ui/main/viewholders/PcEmulatorInfoViewHolder.smali
 smali_classes5/com/xj/landscape/launcher/ui/menu/HomeLeftMenuDialog.smali
 smali_classes5/com/xj/landscape/launcher/ui/setting/SettingMainActivity.smali
+smali_classes5/com/xj/landscape/launcher/ui/setting/holder/SettingLeftMenuHolder.smali
 smali_classes5/com/xj/landscape/launcher/ui/setting/tab/AboutSettingFragment.smali
 smali_classes5/com/xj/landscape/launcher/ui/setting/tab/HelpSettingFragment$initObserver$2.smali
 smali_classes5/com/xj/landscape/launcher/ui/steam/SteamUserInfoViewHolder.smali
