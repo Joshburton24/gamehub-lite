@@ -43,7 +43,7 @@
      <string name="llauncher_search_no_game_hint">No games match the criteria</string>
      <string name="llauncher_search_no_games_found">No games found</string>
 -    <string name="llauncher_search_title">Search</string>
-+    <string name="llauncher_search_title">Filters</string>
++    <string name="llauncher_search_title">Search / Filters</string>
      <string name="llauncher_search_title_filter">Filter</string>
      <string name="llauncher_search_try_using_different_keyword">Try using a different keyword</string>
      <string name="llauncher_see_them_all">More</string>
@@ -71,15 +71,6 @@
      <string name="llauncher_setting_record_title1">Record Video</string>
      <string name="llauncher_setting_record_title2">Format</string>
      <string name="llauncher_setting_record_title3">Bitrate</string>
-@@ -1921,7 +1921,7 @@
-     <string name="network_setting">Network Setting</string>
-     <string name="network_tips">Tap here to check your network setting.</string>
-     <string name="new_home_mine_feedback">Feedback</string>
--    <string name="news_push">News Feed</string>
-+    <string name="news_push">Gaming &amp; Emulation News</string>
-     <string name="next_dialog">Next</string>
-     <string name="no">No</string>
-     <string name="noMute">Unmute</string>
 @@ -2230,8 +2230,8 @@
      <string name="pc_scan_error">Scan Error</string>
      <string name="pc_select_file">Select File</string>
@@ -96,7 +87,7 @@
      <string name="scut_pc_not_found">PC not found</string>
      <string name="sd">Shop</string>
 -    <string name="search_menu_title">Search</string>
-+    <string name="search_menu_title">Filters</string>
++    <string name="search_menu_title">Search / Filters</string>
      <string name="search_recommend_title">Popular Recommendations</string>
      <string name="search_xiaoji_handle_dialog">Gamepad not connected</string>
      <string name="searchbar_scrolling_view_behavior">com.google.android.material.search.SearchBar$ScrollingViewBehavior</string>
