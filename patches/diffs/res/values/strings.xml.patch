@@ -38,6 +38,15 @@
      <string name="llauncher_main_page_title_platform">Find games</string>
      <string name="llauncher_main_page_top_button_goto_game">Continue Game</string>
      <string name="llauncher_main_page_top_button_open_detail">View Details</string>
+@@ -1429,7 +1429,7 @@
+     <string name="llauncher_search_list_item_all">All</string>
+     <string name="llauncher_search_no_game_hint">No games match the criteria</string>
+     <string name="llauncher_search_no_games_found">No games found</string>
+-    <string name="llauncher_search_title">Search</string>
++    <string name="llauncher_search_title">Filters</string>
+     <string name="llauncher_search_title_filter">Filter</string>
+     <string name="llauncher_search_try_using_different_keyword">Try using a different keyword</string>
+     <string name="llauncher_see_them_all">More</string>
 @@ -1505,7 +1505,7 @@
      <string name="llauncher_setting_notification_title4">Other Notifications</string>
      <string name="llauncher_setting_notification_title5">Friend Notifications</string>
@@ -62,6 +71,15 @@
      <string name="llauncher_setting_record_title1">Record Video</string>
      <string name="llauncher_setting_record_title2">Format</string>
      <string name="llauncher_setting_record_title3">Bitrate</string>
+@@ -1921,7 +1921,7 @@
+     <string name="network_setting">Network Setting</string>
+     <string name="network_tips">Tap here to check your network setting.</string>
+     <string name="new_home_mine_feedback">Feedback</string>
+-    <string name="news_push">News Feed</string>
++    <string name="news_push">Gaming &amp; Emulation News</string>
+     <string name="next_dialog">Next</string>
+     <string name="no">No</string>
+     <string name="noMute">Unmute</string>
 @@ -2230,8 +2230,8 @@
      <string name="pc_scan_error">Scan Error</string>
      <string name="pc_select_file">Select File</string>
@@ -73,6 +91,15 @@
      <string name="pc_setting_item_62">Launch in Windowed Mode</string>
      <string name="pc_setting_item_62_desc">Run programs in windowed mode, some programs require this option to work properly</string>
      <string name="pc_setting_page_title">Game Settings</string>
+@@ -2667,7 +2667,7 @@
+     <string name="scut_not_paired">PC not paired</string>
+     <string name="scut_pc_not_found">PC not found</string>
+     <string name="sd">Shop</string>
+-    <string name="search_menu_title">Search</string>
++    <string name="search_menu_title">Filters</string>
+     <string name="search_recommend_title">Popular Recommendations</string>
+     <string name="search_xiaoji_handle_dialog">Gamepad not connected</string>
+     <string name="searchbar_scrolling_view_behavior">com.google.android.material.search.SearchBar$ScrollingViewBehavior</string>
 @@ -2798,5 +2798,5 @@
      <string name="steam_toast_login_request_expired">The current login request has expired</string>
      <string name="steam_use_verification_by_phone">Use Steam mobile app to confirm login</string>
@@ -89,6 +116,15 @@
      <string name="winemu_add">Add</string>
      <string name="winemu_add_config">Add Configurations</string>
      <string name="winemu_add_to_game_lib">Add To Game Library</string>
+@@ -3201,7 +3201,7 @@
+     <string name="winemu_controller_virtual_gamepad">Virtual Controller</string>
+     <string name="winemu_copy">Copy</string>
+     <string name="winemu_copy_log_server_url">Copy Link</string>
+-    <string name="winemu_count_distribution">Count Distribution</string>
++    <string name="winemu_count_distribution">Game Quantity Distribution</string>
+     <string name="winemu_count_fmt">（%d）</string>
+     <string name="winemu_create_failure">Creation failed, please check the network</string>
+     <string name="winemu_crt_display_effect">CRT Display Effect</string>
 @@ -3262,7 +3262,7 @@
      <string name="winemu_game_library">Game Library</string>
      <string name="winemu_game_manage">Game Management</string>

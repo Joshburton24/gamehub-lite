@@ -1,0 +1,13 @@
+--- a/smali_classes5/com/xj/landscape/launcher/ui/steam/SteamHomeView.smali
++++ b/smali_classes5/com/xj/landscape/launcher/ui/steam/SteamHomeView.smali
+@@ -773,6 +773,10 @@
+ .method public final x(Ljava/util/List;)V
+     .locals 0
+ 
++    invoke-static {p0, p1}, Lcom/xj/standalone/steam/wrapper/apis/BhSteamFamilyLibrary;->filterSteamGames(Ljava/lang/Object;Ljava/util/List;)Ljava/util/List;
++
++    move-result-object p1
++
+     iput-object p1, p0, Lcom/xj/landscape/launcher/ui/steam/SteamHomeView;->f:Ljava/util/List;
+ 
+     return-void

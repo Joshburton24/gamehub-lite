@@ -47,7 +47,7 @@
      goto :goto_0
  
      :cond_1
-@@ -3626,25 +3586,7 @@
+@@ -3626,24 +3586,6 @@
      iget-object v0, v0, Lcom/xj/landscape/launcher/databinding/LlauncherActivityNewLauncherMainBinding;->mainTabView:Lcom/xj/landscape/launcher/ui/main/LauncherTabLayout;
  
      invoke-virtual {v0}, Lcom/xj/common/view/focus/focus/view/FocusTabLayout;->r()V
@@ -57,7 +57,7 @@
 -    new-instance v4, Lcom/xj/landscape/launcher/ui/main/o;
 -
 -    invoke-direct {v4, v7}, Lcom/xj/landscape/launcher/ui/main/o;-><init>(Lcom/xj/landscape/launcher/ui/main/LandscapeLauncherMainActivity;)V
- 
+-
 -    const/4 v5, 0x6
 -
 -    const/4 v6, 0x0
@@ -69,7 +69,26 @@
 -    move-object/from16 v1, p0
 -
 -    invoke-static/range {v0 .. v6}, Lcom/xj/common/utils/PermissionUtils;->J(Lcom/xj/common/utils/PermissionUtils;Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function3;ILjava/lang/Object;)V
--
+ 
      invoke-virtual/range {p0 .. p0}, Lcom/xj/landscape/launcher/ui/main/LandscapeLauncherMainActivity;->m2()V
  
-     invoke-virtual/range {p0 .. p0}, Lcom/xj/landscape/launcher/ui/main/LandscapeLauncherMainActivity;->X2()V
+@@ -4521,7 +4463,19 @@
+     const-string v0, "event"
+ 
+     invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->g(Ljava/lang/Object;Ljava/lang/String;)V
++
++    invoke-static {p0, p1}, Lcom/xj/standalone/steam/wrapper/apis/BhSteamFamilyLibrary;->handleMainKey(Landroid/app/Activity;Landroid/view/KeyEvent;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_ghl_keys
+ 
++    const/4 p1, 0x1
++
++    return p1
++
++    :cond_ghl_keys
++
+     invoke-virtual {p0}, Lcom/xj/base/base/activity/BaseVmActivity;->getMDataBind()Landroidx/databinding/ViewDataBinding;
+ 
+     move-result-object v0

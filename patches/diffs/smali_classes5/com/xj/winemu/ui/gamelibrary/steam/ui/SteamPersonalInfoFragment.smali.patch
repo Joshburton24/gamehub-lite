@@ -1,7 +1,23 @@
 --- a/smali_classes5/com/xj/winemu/ui/gamelibrary/steam/ui/SteamPersonalInfoFragment.smali
 +++ b/smali_classes5/com/xj/winemu/ui/gamelibrary/steam/ui/SteamPersonalInfoFragment.smali
+@@ -366,0 +367,4 @@
++
++    invoke-static {v0, p1}, Lcom/xj/standalone/steam/wrapper/apis/BhSteamFamilyLibrary;->bindGameCount(Landroid/widget/TextView;Ljava/lang/Object;)Ljava/lang/String;
++
++    move-result-object p1
 @@ -446,0 +447,4 @@
 +
 +    invoke-static {p0, p1}, Lcom/xj/standalone/steam/wrapper/apis/BhSteamFamilyLibrary;->bindAccountValue(Landroid/widget/TextView;Ljava/lang/Object;)Ljava/lang/String;
 +
 +    move-result-object p1
+@@ -468,6 +476,10 @@
+ 
+     invoke-static {p1}, Lkotlin/jvm/internal/Intrinsics;->d(Ljava/lang/Object;)V
+ 
++    invoke-static {p0, p1}, Lcom/xj/standalone/steam/wrapper/apis/BhSteamFamilyLibrary;->bindPriceSource(Ljava/lang/Object;Ljava/util/List;)Ljava/util/List;
++
++    move-result-object p1
++
+     invoke-virtual {v0, p1}, Lcom/xj/winemu/ui/gamelibrary/steam/SteamPersonalInfoViewModel;->B(Ljava/util/List;)Ljava/util/List;
+ 
+     move-result-object p1
