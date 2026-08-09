@@ -144,6 +144,7 @@ smali_classes4/com/xj/adb/wifiui/http/HttpConfig.smali
 smali_classes4/com/xj/adb/wifiui/net/interceptor/NetOkHttpInterceptor.smali
 smali_classes4/com/xj/app/App.smali
 smali_classes4/com/xj/app/SplashActivity.smali
+smali_classes4/com/xj/base/base/activity/BaseVmActivity.smali
 smali_classes4/com/xj/base/language/GHLocaleManager.smali
 smali_classes4/com/xj/cloud/DataBinderMapperImpl.smali
 smali_classes4/com/xj/common/R$id.smali

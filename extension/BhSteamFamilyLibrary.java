@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.util.Log;
@@ -11,7 +12,9 @@ import android.util.TypedValue;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.widget.ArrayAdapter;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -77,6 +80,7 @@ public final class BhSteamFamilyLibrary {
     private static final String PREF_COMPATIBILITY = "compatibility";
     private static final String PREF_CONTROLLER = "controller";
     private static final String PREF_AVAILABILITY = "availability";
+    private static final String PREF_QUERY = "query";
 
     private static volatile Set<Integer> personalAppIds = Collections.emptySet();
     private static volatile Set<Integer> personalFilterAppIds = Collections.emptySet();
@@ -106,8 +110,6 @@ public final class BhSteamFamilyLibrary {
             new WeakReference<Object>(null);
     private static volatile List<?> unfilteredSteamGames = Collections.emptyList();
     private static volatile boolean reapplyingFilter;
-    private static volatile boolean l2Pressed;
-    private static volatile boolean r2Pressed;
 
     private BhSteamFamilyLibrary() {}
 
@@ -588,37 +590,40 @@ public final class BhSteamFamilyLibrary {
         int compatibility = prefs.getInt(PREF_COMPATIBILITY, 0);
         int controller = prefs.getInt(PREF_CONTROLLER, 0);
         int availability = prefs.getInt(PREF_AVAILABILITY, 0);
-        if (ownership == 0 && compatibility == 0 && controller == 0 && availability == 0) {
+        String query = normalizedText(prefs.getString(PREF_QUERY, ""));
+        if (ownership == 0 && compatibility == 0 && controller == 0
+                && availability == 0 && query.isEmpty()) {
             return games;
         }
 
         List filtered = new ArrayList();
         for (Object game : games) {
-            if (matchesFilters(game, ownership, compatibility, controller, availability)) {
+            if (matchesFilters(game, ownership, compatibility, controller,
+                    availability, query)) {
                 filtered.add(game);
             }
         }
         Log.i(TAG, "Library filters: visible=" + filtered.size() + "/" + games.size()
                 + ", ownership=" + ownership + ", compatibility=" + compatibility
-                + ", controller=" + controller + ", availability=" + availability);
+                + ", controller=" + controller + ", availability=" + availability
+                + ", query=" + query);
         return filtered;
     }
 
     private static boolean matchesFilters(Object game, int ownership, int compatibility,
-            int controller, int availability) {
+            int controller, int availability, String query) {
         Object item = safeCall(game, "getItem");
         int appId = integer(safeCall(item, "getSteamAppIdInt"));
         if (appId <= 0) appId = integer(safeCall(item, "getId"));
+        if (!query.isEmpty() && !normalizedText(
+                string(safeCall(item, "getName"))).contains(query)) return false;
         if (ownership == 1 && !personalFilterAppIds.contains(appId)
                 && !personalFilterNames.contains(normalizedText(
                         string(safeCall(item, "getName"))))) return false;
         if (ownership == 2 && !sharedAppIds.contains(appId)) return false;
 
-        Object rating = safeCall(game, "getCompatibility");
-        int level = integer(safeCall(rating, "getLevel"));
-        if (compatibility == 1 && level < 2) return false;
-        if (compatibility == 2 && level != 1) return false;
-        if (compatibility == 3 && level != 0) return false;
+        int compatibilityState = compatibilityState(game);
+        if (compatibility != 0 && compatibilityState != compatibility) return false;
 
         int support = controllerSupport.containsKey(appId)
                 ? controllerSupport.get(appId) : 0;
@@ -632,16 +637,32 @@ public final class BhSteamFamilyLibrary {
         return true;
     }
 
+    private static int compatibilityState(Object game) {
+        Object rating = safeCall(game, "getCompatibility");
+        if (rating == null || Boolean.TRUE.equals(safeCall(rating, "isUnknownLevel"))
+                || integer(safeCall(rating, "getLevel")) == 0) return 3;
+        String description = normalizedText(string(safeCall(rating, "getTitle"))
+                + " " + string(safeCall(rating, "getDesc")));
+        if (description.contains("not playable") || description.contains("unplayable")
+                || description.contains("unsupported") || description.contains("broken")
+                || description.contains("does not run")) return 2;
+        return 1;
+    }
+
     /** Handles the RP6 library shortcuts before GameHub's original key routing. */
     public static boolean handleMainKey(Activity activity, KeyEvent event) {
         if (activity == null || event == null) return false;
+        String activityName = activity.getClass().getName();
+        int currentSection = mainSection(activityName);
+        if (currentSection < 0) return false;
         lastMainActivity = new WeakReference<>(activity);
         lastUiContext = new WeakReference<Context>(activity);
+        if (currentSection == 0) scheduleLiteNewsCleanup(activity);
         int keyCode = event.getKeyCode();
         int action = event.getAction();
 
         if (keyCode == KeyEvent.KEYCODE_BUTTON_Y && action == KeyEvent.ACTION_DOWN
-                && event.getRepeatCount() == 0) {
+                && event.getRepeatCount() == 0 && currentSection <= 1) {
             showLibraryFilters(activity);
             return true;
         }
@@ -649,43 +670,82 @@ public final class BhSteamFamilyLibrary {
         if ((keyCode == KeyEvent.KEYCODE_BUTTON_L1
                 || keyCode == KeyEvent.KEYCODE_BUTTON_R1)
                 && action == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
-            SharedPreferences prefs = activity.getSharedPreferences(
-                    FILTER_PREFS, Context.MODE_PRIVATE);
-            int current = prefs.getInt(PREF_OWNERSHIP, 0);
-            int next = keyCode == KeyEvent.KEYCODE_BUTTON_L1
-                    ? (current + 2) % 3 : (current + 1) % 3;
-            prefs.edit().putInt(PREF_OWNERSHIP, next).apply();
-            refreshFilteredLibrary();
-            String label = next == 1 ? "Steam Personal" : next == 2
-                    ? "Family Shared" : "All Steam games";
-            Toast.makeText(activity, "Library: " + label, Toast.LENGTH_SHORT).show();
+            int section = (currentSection
+                    + (keyCode == KeyEvent.KEYCODE_BUTTON_L1 ? 3 : 1)) % 4;
+            openMainSection(activity, section);
+            String[] labels = {"Dashboard", "Game", "Download", "Settings"};
+            Toast.makeText(activity, "Section: " + labels[section],
+                    Toast.LENGTH_SHORT).show();
             return true;
         }
 
         if (keyCode != KeyEvent.KEYCODE_BUTTON_L2
                 && keyCode != KeyEvent.KEYCODE_BUTTON_R2) return false;
+        if (currentSection > 1) return false;
 
-        boolean pressed = action == KeyEvent.ACTION_DOWN;
-        if (keyCode == KeyEvent.KEYCODE_BUTTON_L2) l2Pressed = pressed;
-        if (keyCode == KeyEvent.KEYCODE_BUTTON_R2) r2Pressed = pressed;
         if (action == KeyEvent.ACTION_UP) return true;
         if (event.getRepeatCount() > 0) return true;
 
-        View scrollable = findBestScrollable(activity.getWindow().getDecorView());
-        if (l2Pressed && r2Pressed) {
-            dispatchDpad(activity, View.FOCUS_UP, 100);
-            if (scrollable != null) invokeQuietly(scrollable, "scrollToPosition", 0);
-            Toast.makeText(activity, "Back to top", Toast.LENGTH_SHORT).show();
-        } else {
-            int direction = keyCode == KeyEvent.KEYCODE_BUTTON_L2
-                    ? View.FOCUS_UP : View.FOCUS_DOWN;
-            if (!dispatchDpad(activity, direction, 4) && scrollable != null) {
-                int distance = Math.max(360, (int) (scrollable.getHeight() * 0.82f));
-                invokeQuietly(scrollable, "smoothScrollBy", 0,
-                        direction == View.FOCUS_UP ? -distance : distance);
+        int direction = keyCode == KeyEvent.KEYCODE_BUTTON_L2
+                ? View.FOCUS_UP : View.FOCUS_DOWN;
+        dispatchDpad(activity, direction, 4);
+        return true;
+    }
+
+    private static void hideLiteNews(View root) {
+        if (root == null) return;
+        if (root instanceof TextView) {
+            String text = normalizedText(String.valueOf(((TextView) root).getText()));
+            if (text.contains("gaming emulation news")) {
+                ViewParent parent = root.getParent();
+                if (parent instanceof View) ((View) parent).setVisibility(View.GONE);
+                root.setVisibility(View.GONE);
+                return;
             }
         }
-        return true;
+        if (root instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) root;
+            for (int index = group.getChildCount() - 1; index >= 0; index--) {
+                hideLiteNews(group.getChildAt(index));
+            }
+        }
+    }
+
+    private static void scheduleLiteNewsCleanup(final Activity activity) {
+        final View decor = activity.getWindow().getDecorView();
+        hideLiteNews(decor);
+        decor.postDelayed(new Runnable() {
+            @Override public void run() {
+                hideLiteNews(decor);
+            }
+        }, 500L);
+        decor.postDelayed(new Runnable() {
+            @Override public void run() {
+                hideLiteNews(decor);
+            }
+        }, 1500L);
+    }
+
+    private static int mainSection(String activityName) {
+        if (activityName.endsWith("LandscapeLauncherMainActivity")) return 0;
+        if (activityName.endsWith("GameLibraryActivity")) return 1;
+        if (activityName.endsWith("DownloadManageActivity")) return 2;
+        if (activityName.endsWith("SettingMainActivity")) return 3;
+        return -1;
+    }
+
+    private static void openMainSection(Activity activity, int section) {
+        String[] classes = {
+                "com.xj.landscape.launcher.ui.main.LandscapeLauncherMainActivity",
+                "com.xj.game.ui.game_library.GameLibraryActivity",
+                "com.xj.winemu.ui.download.DownloadManageActivity",
+                "com.xj.landscape.launcher.ui.setting.SettingMainActivity"
+        };
+        Intent intent = new Intent();
+        intent.setClassName(activity, classes[section]);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        if (section == 1) intent.putExtra("gl_page_main_index", 0);
+        activity.startActivity(intent);
     }
 
     private static boolean dispatchDpad(Activity activity, int direction, int steps) {
@@ -714,11 +774,21 @@ public final class BhSteamFamilyLibrary {
         int pad = dp(activity, 24);
         content.setPadding(pad, dp(activity, 8), pad, 0);
 
+        final EditText query = new EditText(activity);
+        query.setHint("Search game title");
+        query.setSingleLine(true);
+        query.setText(prefs.getString(PREF_QUERY, ""));
+        query.setTextColor(Color.WHITE);
+        query.setHintTextColor(Color.LTGRAY);
+        content.addView(query, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
         final Spinner ownership = addFilter(content, activity, "Ownership",
                 new String[] {"All games", "Steam Personal", "Family Shared"},
                 prefs.getInt(PREF_OWNERSHIP, 0));
         final Spinner compatibility = addFilter(content, activity, "Emulator status",
-                new String[] {"All statuses", "Playable", "Not playable", "Unknown"},
+                new String[] {"All statuses", "Playable / compatible",
+                        "Not playable", "Unknown"},
                 prefs.getInt(PREF_COMPATIBILITY, 0));
         final Spinner controller = addFilter(content, activity, "Controller support",
                 new String[] {"All games", "Full controller support",
@@ -729,7 +799,7 @@ public final class BhSteamFamilyLibrary {
                 prefs.getInt(PREF_AVAILABILITY, 0));
 
         TextView hint = new TextView(activity);
-        hint.setText("L2/R2: page up/down   •   Hold both: return to top");
+        hint.setText("Y: Search / Filters   •   L2/R2: page up/down");
         hint.setTextColor(Color.LTGRAY);
         hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         hint.setPadding(0, dp(activity, 18), 0, 0);
@@ -747,6 +817,7 @@ public final class BhSteamFamilyLibrary {
                 dialog.getButton(DialogInterface.BUTTON_NEUTRAL).setOnClickListener(
                         new View.OnClickListener() {
                             @Override public void onClick(View view) {
+                                query.setText("");
                                 ownership.setSelection(0);
                                 compatibility.setSelection(0);
                                 controller.setSelection(0);
@@ -757,6 +828,7 @@ public final class BhSteamFamilyLibrary {
                         new View.OnClickListener() {
                             @Override public void onClick(View view) {
                                 prefs.edit()
+                                        .putString(PREF_QUERY, query.getText().toString().trim())
                                         .putInt(PREF_OWNERSHIP, ownership.getSelectedItemPosition())
                                         .putInt(PREF_COMPATIBILITY,
                                                 compatibility.getSelectedItemPosition())
