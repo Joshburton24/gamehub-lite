@@ -1,0 +1,5 @@
+--- a/res/layout/llauncher_list_user_steam_game_item.xml
++++ b/res/layout/llauncher_list_user_steam_game_item.xml
+@@ -6 +6 @@
+-            <com.hjq.shape.view.ShapeImageView android:id="@id/ivCoverBg" android:layout_width="fill_parent" android:layout_height="fill_parent" android:scaleType="centerCrop" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" app:shape_radius="@dimen/mw_8dp" />
++            <com.hjq.shape.view.ShapeImageView android:id="@id/ivCoverBg" android:layout_width="fill_parent" android:layout_height="fill_parent" android:scaleType="fitCenter" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" app:shape_radius="@dimen/mw_8dp" />

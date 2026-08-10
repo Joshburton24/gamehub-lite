@@ -45,6 +45,7 @@ res/layout/llauncher_dialog_select_import_game_type.xml
 res/layout/llauncher_dialog_select_steam_client_version.xml
 res/layout/llauncher_dialog_select_steam_launch_option.xml
 res/layout/llauncher_game_sir_box_big_logo.xml
+res/layout/llauncher_list_user_steam_game_item.xml
 res/layout/llauncher_item_cardline_album.xml
 res/layout/llauncher_popup_game_operation.xml
 res/layout/llauncher_popup_home_common_focus.xml

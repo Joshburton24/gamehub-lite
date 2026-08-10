@@ -412,8 +412,15 @@ public final class BhSteamFamilyLibrary {
         String format = assets.optString("asset_url_format", "");
         String header = assets.optString("header", "");
         if (format.isEmpty() || header.isEmpty()) return;
-        artworkUrls.put(appId, STORE_ASSET_BASE
-                + format.replace("${FILENAME}", header));
+        String path = format.replace("${FILENAME}", header)
+                .replace("${APP_ID}", String.valueOf(appId))
+                .replace("${APPID}", String.valueOf(appId));
+        if (path.startsWith("https://") || path.startsWith("http://")) {
+            artworkUrls.put(appId, path);
+        } else {
+            while (path.startsWith("/")) path = path.substring(1);
+            artworkUrls.put(appId, STORE_ASSET_BASE + path);
+        }
     }
 
     private static void cacheStoreMetadata(int appId, JSONObject item) {
@@ -563,6 +570,22 @@ public final class BhSteamFamilyLibrary {
                 personalAppIds.size(), sharedAppIds.size());
     }
 
+    /** Steam reports play time only for the signed-in account, never Family loans. */
+    public static String bindPlayDuration(TextView view, Object fallback) {
+        if (personalAppIds.isEmpty() && sharedAppIds.isEmpty()) {
+            return fallback == null ? "" : String.valueOf(fallback);
+        }
+        if (view != null) {
+            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.0f);
+            int unitId = view.getResources().getIdentifier("tv_play_duration_unit",
+                    "id", view.getContext().getPackageName());
+            View unit = unitId == 0 ? null : view.getRootView().findViewById(unitId);
+            if (unit != null) unit.setVisibility(View.GONE);
+        }
+        String personalHours = fallback == null ? "0" : String.valueOf(fallback);
+        return "P " + personalHours + "h | S —";
+    }
+
     /** Supplies GameHub's price chart with the same batched Steam prices. */
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static List bindPriceSource(Object fragment, List fallback) {
@@ -658,14 +681,15 @@ public final class BhSteamFamilyLibrary {
 
         if (keyCode != KeyEvent.KEYCODE_BUTTON_L2
                 && keyCode != KeyEvent.KEYCODE_BUTTON_R2) return false;
-        if (currentSection > 1) return false;
+        // The row shortcut belongs to the Library only; on other pages preserve GameHub keys.
+        if (currentSection != 1) return false;
 
         if (action == KeyEvent.ACTION_UP) return true;
         if (event.getRepeatCount() > 0) return true;
 
         int direction = keyCode == KeyEvent.KEYCODE_BUTTON_L2
                 ? View.FOCUS_UP : View.FOCUS_DOWN;
-        dispatchDpad(activity, direction, 4);
+        dispatchDpad(activity, direction);
         return true;
     }
 
@@ -691,21 +715,11 @@ public final class BhSteamFamilyLibrary {
         activity.startActivity(intent);
     }
 
-    private static boolean dispatchDpad(Activity activity, int direction, int steps) {
+    private static boolean dispatchDpad(Activity activity, int direction) {
         final int keyCode = direction == View.FOCUS_UP
                 ? KeyEvent.KEYCODE_DPAD_UP : KeyEvent.KEYCODE_DPAD_DOWN;
-        final Activity targetActivity = activity;
-        View decor = activity.getWindow().getDecorView();
-        for (int index = 0; index < steps; index++) {
-            decor.postDelayed(new Runnable() {
-                @Override public void run() {
-                    targetActivity.dispatchKeyEvent(
-                            new KeyEvent(KeyEvent.ACTION_DOWN, keyCode));
-                    targetActivity.dispatchKeyEvent(
-                            new KeyEvent(KeyEvent.ACTION_UP, keyCode));
-                }
-            }, index * 90L);
-        }
+        activity.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, keyCode));
+        activity.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, keyCode));
         return true;
     }
 

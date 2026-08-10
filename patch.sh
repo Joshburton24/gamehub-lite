@@ -289,18 +289,10 @@ decompile_apk() {
 apply_deletions() {
     print_step "Removing telemetry and unnecessary files..."
 
-    local count=0
     local total=$(wc -l <"$PATCHES_DIR/files_to_delete.txt")
-
-    while IFS= read -r file; do
-        target="$WORK_DIR/decompiled/$file"
-        if [ -e "$target" ]; then
-            rm -rf "$target"
-            count=$((count + 1))
-        fi
-    done <"$PATCHES_DIR/files_to_delete.txt"
-
-    print_success "Removed $count of $total files/directories"
+    # Batch removal avoids spawning one process per stripped resource.
+    (cd "$WORK_DIR/decompiled" && xargs rm -rf -- < "$PATCHES_DIR/files_to_delete.txt")
+    print_success "Removed up to $total files/directories"
 }
 
 apply_patches() {

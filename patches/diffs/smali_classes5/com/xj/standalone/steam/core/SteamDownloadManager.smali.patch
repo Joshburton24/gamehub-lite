@@ -1,18 +1,9 @@
 --- a/smali_classes5/com/xj/standalone/steam/core/SteamDownloadManager.smali
 +++ b/smali_classes5/com/xj/standalone/steam/core/SteamDownloadManager.smali
-@@ -8243,6 +8243,12 @@
-     invoke-virtual {p1}, Lcom/xj/standalone/steam/data/bean/SteamModuleDownloadEntity;->getPath()Ljava/lang/String;
--
-+
-     move-result-object v0
+@@ -8245,0 +8246,6 @@
 +
 +    invoke-static {v0}, Lcom/xj/winemu/sidebar/BhGameStorage;->isManagedGamePath(Ljava/lang/String;)Z
 +
 +    move-result v2
 +
 +    if-nez v2, :cond_5
--
-+
-     sget-object v8, Lcom/xj/standalone/steam/utils/SDL;->a:Lcom/xj/standalone/steam/utils/SDL;
--
-+

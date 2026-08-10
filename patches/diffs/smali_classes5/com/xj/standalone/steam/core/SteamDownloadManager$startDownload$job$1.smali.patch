@@ -27,20 +27,3 @@
 -
 +
      :goto_3
-@@ -493,13 +481,6 @@
--
-+
-     goto :goto_4
--
-+
--    :cond_c
--    invoke-virtual {v1}, Lcom/xj/standalone/steam/core/SteamFilePaths;->l()Ljava/lang/String;
--
--    move-result-object v0
--
--    goto :goto_3
--
-     :cond_d
-     sget-object v0, Lcom/xj/standalone/steam/core/SteamFilePaths;->a:Lcom/xj/standalone/steam/core/SteamFilePaths;
--
-+

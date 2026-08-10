@@ -1,5 +1,10 @@
 --- a/smali_classes5/com/xj/winemu/ui/gamelibrary/steam/ui/SteamPersonalInfoFragment.smali
 +++ b/smali_classes5/com/xj/winemu/ui/gamelibrary/steam/ui/SteamPersonalInfoFragment.smali
+@@ -348,0 +349,4 @@
++
++    invoke-static {v0, v1}, Lcom/xj/standalone/steam/wrapper/apis/BhSteamFamilyLibrary;->bindPlayDuration(Landroid/widget/TextView;Ljava/lang/Object;)Ljava/lang/String;
++
++    move-result-object v1
 @@ -366,0 +367,4 @@
 +
 +    invoke-static {v0, p1}, Lcom/xj/standalone/steam/wrapper/apis/BhSteamFamilyLibrary;->bindGameCount(Landroid/widget/TextView;Ljava/lang/Object;)Ljava/lang/String;
