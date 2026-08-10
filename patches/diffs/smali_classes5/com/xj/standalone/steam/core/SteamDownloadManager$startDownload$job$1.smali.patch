@@ -1,0 +1,46 @@
+--- a/smali_classes5/com/xj/standalone/steam/core/SteamDownloadManager$startDownload$job$1.smali
++++ b/smali_classes5/com/xj/standalone/steam/core/SteamDownloadManager$startDownload$job$1.smali
+@@ -471,21 +471,9 @@
+     invoke-virtual {v0}, Lcom/xj/standalone/steam/data/bean/SteamModuleDownloadEntity;->getPath()Ljava/lang/String;
+-
++
+     move-result-object v0
+-
+-    sget-object v1, Lcom/xj/standalone/steam/core/SteamFilePaths;->a:Lcom/xj/standalone/steam/core/SteamFilePaths;
+-
+-    invoke-virtual {v1}, Lcom/xj/standalone/steam/core/SteamFilePaths;->i()Ljava/lang/String;
+-
+-    move-result-object v8
+-
++
+-    invoke-static {v0, v8, v3, v4, v2}, Lkotlin/text/StringsKt;->X(Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Z
+-
+-    move-result v0
+-
+-    if-eqz v0, :cond_c
++    invoke-static {v0}, Lcom/xj/winemu/sidebar/BhGameStorage;->resolveCommonPath(Ljava/lang/String;)Ljava/lang/String;
+-
++
+-    invoke-virtual {v1}, Lcom/xj/standalone/steam/core/SteamFilePaths;->i()Ljava/lang/String;
+-
+     move-result-object v0
+-
++
+     :goto_3
+@@ -493,13 +481,6 @@
+-
++
+     goto :goto_4
+-
++
+-    :cond_c
+-    invoke-virtual {v1}, Lcom/xj/standalone/steam/core/SteamFilePaths;->l()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    goto :goto_3
+-
+     :cond_d
+     sget-object v0, Lcom/xj/standalone/steam/core/SteamFilePaths;->a:Lcom/xj/standalone/steam/core/SteamFilePaths;
+-
++

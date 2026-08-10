@@ -31,6 +31,11 @@ library containing both owned and Family-shared games.
   **L2/R2** moves up or down by several rows in the library.
 - Notification settings are removed from the Lite interface; gaming and
   emulation news remains available on the Dashboard.
+- Settings includes a **Default game location** choice for Internal storage,
+  the app-owned microSD folder, or an exact folder chosen through Android's
+  folder picker. New local game folders and Steam installs use that choice;
+  existing and paused installs stay in their recorded location rather than
+  being moved automatically.
 - Account value is split into **Personal** and **Shared** totals using the same
   current Steam Store prices as GameHub. Large libraries are queried directly
   from Steam in bounded batches, and thousands separators keep large totals

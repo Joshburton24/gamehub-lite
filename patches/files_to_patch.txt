@@ -149,12 +149,14 @@ smali_classes4/com/xj/base/language/GHLocaleManager.smali
 smali_classes4/com/xj/cloud/DataBinderMapperImpl.smali
 smali_classes4/com/xj/common/R$id.smali
 smali_classes4/com/xj/common/data/list/CardLineData.smali
+smali_classes4/com/xj/common/dialog/DownloadGameSizeInfoDialog$computeAvailableSize$2.smali
 smali_classes4/com/xj/common/http/EggGameHttpConfig.smali
 smali_classes4/com/xj/common/preview/PreviewImageFragment.smali
 smali_classes4/com/xj/common/preview/PreviewVideoFragment.smali
 smali_classes4/com/xj/common/service/IUmengService.smali
 smali_classes4/com/xj/common/user/UserManager.smali
 smali_classes4/com/xj/common/utils/BatteryUtil.smali
+smali_classes4/com/xj/common/utils/FilePathManager.smali
 smali_classes4/com/xj/common/utils/LogA.smali
 smali_classes4/com/xj/common/utils/PermissionUtils.smali
 smali_classes4/com/xj/common/utils/SteamUrlHelper.smali
@@ -196,6 +198,7 @@ smali_classes5/com/xj/landscape/launcher/ui/main/viewholders/PcEmulatorInfoViewH
 smali_classes5/com/xj/landscape/launcher/ui/menu/HomeLeftMenuDialog.smali
 smali_classes5/com/xj/landscape/launcher/ui/setting/SettingMainActivity.smali
 smali_classes5/com/xj/landscape/launcher/ui/setting/holder/SettingLeftMenuHolder.smali
+smali_classes5/com/xj/landscape/launcher/ui/setting/holder/SettingJumpHolder.smali
 smali_classes5/com/xj/landscape/launcher/ui/setting/tab/AboutSettingFragment.smali
 smali_classes5/com/xj/landscape/launcher/ui/setting/tab/HelpSettingFragment$initObserver$2.smali
 smali_classes5/com/xj/landscape/launcher/ui/steam/SteamUserInfoViewHolder.smali
@@ -209,6 +212,9 @@ smali_classes5/com/xj/landscape/launcher/vm/LandscapeLauncherMainVM.smali
 smali_classes5/com/xj/landscape/launcher/vm/NewLandscapeLauncherMainVM$1.smali
 smali_classes5/com/xj/landscape/launcher/vm/NewLandscapeLauncherMainVM.smali
 smali_classes5/com/xj/landscape/launcher/vm/SettingItemViewModel.smali
+smali_classes5/com/xj/standalone/steam/core/SteamDownloadManager$startDownload$job$1.smali
+smali_classes5/com/xj/standalone/steam/core/SteamDownloadManager.smali
+smali_classes5/com/xj/standalone/steam/core/SteamFilePaths.smali
 smali_classes5/com/xj/mapping/interaction/KeyboardEditService.smali
 smali_classes5/com/xj/mapping/keyconfig/setting/view/MapGlobalSettingLayout.smali
 smali_classes5/com/xj/mapping/play/dialog/HidModelTipDialog.smali
